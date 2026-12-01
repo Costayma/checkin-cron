@@ -1,0 +1,30 @@
+name: 定时触发签到
+
+on:
+  schedule:
+    # 北京 09:03 / 10:08 / 11:38 / 14:08 / 17:08（错开整点，减少 GitHub 延迟/丢弃）
+    - cron: "3 1 * * *"
+    - cron: "8 2 * * *"
+    - cron: "38 3 * * *"
+    - cron: "8 6 * * *"
+    - cron: "8 9 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 触发私有仓库签到
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+        run: |
+          for repo in workbuddy-checkin trae-checkin; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/Costayma/$repo/actions/workflows/checkin.yml/dispatches" \
+              -d '{"ref":"main"}')
+            echo "$repo -> HTTP $code"
+          done
