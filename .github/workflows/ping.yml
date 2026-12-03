@@ -1,4 +1,4 @@
-name: 定时触发签到
+name: 定时触发 WorkBuddy 签到
 
 on:
   schedule:
@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
         run: |
-          for repo in workbuddy-checkin trae-checkin; do
+          for repo in workbuddy-checkin; do
             code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
